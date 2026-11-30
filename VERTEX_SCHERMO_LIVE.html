@@ -297,13 +297,13 @@ if (Date.now() - new Date(event.created_at).getTime() > 60000) return;
         '#ffffff'
       ],
       [
-        isBambino ? 'CHE BELLO AVERTI QUI!' : 'Siamo felici di averti qui.',
+        isBambino ? 'CHE BELLO AVERTI QUI, CAMPIONE!' : 'Siamo felici di averti qui.',
         'clamp(20px,3vw,42px)',
         '#ffffff'
       ],
       [code, 'clamp(60px,10vw,150px)', '#e6bb6a'],
       [
-        isBambino ? 'Pronto per un taglio super?' : 'Accomodati, saremo subito da te.',
+        isBambino ? 'La poltrona auto ti aspetta! Una caramella in regalo!' : 'Accomodati, saremo subito da te.',
         'clamp(18px,3vw,40px)',
         '#ffffff'
       ]
@@ -316,6 +316,49 @@ if (Date.now() - new Date(event.created_at).getTime() > 60000) return;
       line.style.color = color;
       line.style.fontWeight = 'bold';
       screen.appendChild(line);
+
+      if (isBambino && value === '✂ VERTEX HAMMAMI') {
+        const motionStyle = document.createElement('style');
+        motionStyle.textContent = `
+          @keyframes vertexCarArriveLeft {
+            0% { transform: translateX(-55vw) rotate(-8deg); opacity: 0; }
+            75% { transform: translateX(10px) rotate(3deg); opacity: 1; }
+            100% { transform: translateX(0) rotate(0); opacity: 1; }
+          }
+          @keyframes vertexCarArriveRight {
+            0% { transform: translateX(55vw) rotate(8deg); opacity: 0; }
+            75% { transform: translateX(-10px) rotate(-3deg); opacity: 1; }
+            100% { transform: translateX(0) rotate(0); opacity: 1; }
+          }
+          @keyframes vertexCarBounce {
+            0%, 100% { translate: 0 0; }
+            50% { translate: 0 -10px; }
+          }
+          @keyframes vertexCandyPop {
+            0%, 100% { transform: scale(.9) rotate(-7deg); }
+            50% { transform: scale(1.13) rotate(7deg); }
+          }`;
+        screen.appendChild(motionStyle);
+
+        const parade = document.createElement('div');
+        parade.setAttribute('aria-hidden', 'true');
+        parade.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,48px);font-size:clamp(54px,9vw,112px);line-height:1;';
+        ['🚗', '🏎️'].forEach((emoji, index) => {
+          const car = document.createElement('span');
+          car.textContent = emoji;
+          car.style.cssText = 'display:inline-block;animation:' +
+            (index === 0 ? 'vertexCarArriveLeft' : 'vertexCarArriveRight') +
+            ' .9s ease-out both,vertexCarBounce 1.1s ease-in-out ' +
+            (index * .2) + 's infinite;';
+          parade.appendChild(car);
+        });
+        const candy = document.createElement('span');
+        candy.textContent = '🍬';
+        candy.setAttribute('aria-label', 'Una caramella in regalo');
+        candy.style.cssText = 'display:inline-block;font-size:clamp(38px,6vw,72px);animation:vertexCandyPop .8s ease-in-out infinite;';
+        parade.appendChild(candy);
+        screen.appendChild(parade);
+      }
     }
 
     clearTimeout(welcomeTimer);
@@ -350,3 +393,4 @@ $('fullscreenBtn').addEventListener('click',async()=>{
 document.addEventListener('fullscreenchange',vertexFullscreenLabel);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&document.fullscreenElement)vertexKeepAwake()});
 </script></body></html>
+
