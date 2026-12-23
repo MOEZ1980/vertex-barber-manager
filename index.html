@@ -608,7 +608,7 @@ function settings(){return `<div class="section-heading"><h2>Impostazioni</h2></
 </div>
 <p class="notice">Apri «Controllo schermo» dal tuo Admin sul PC per gestire le offerte della TV. Le impostazioni sono salvate nel browser del PC e non si sincronizzano automaticamente dal telefono.</p>
 </div><div class="box"><h3>Gestione barbieri</h3><div id="barberList">${renderBarbers()}</div><form id="barberForm" class="fields"><label class="fieldwide">Nome del nuovo barbiere<input name="name" maxlength="60" required placeholder="Nome e cognome"></label><button class="goldbtn filled fieldwide">＋ Aggiungi barbiere</button></form></div><div class="box"><h3>Messaggi ai clienti</h3><div class="setting"><span>Conferma</span><span class="badge">Messaggio di conferma</span></div><div class="setting"><span>Rifiuta</span><span class="badge">Scuse e link prenotazione</span></div><div class="setting"><span>Modifica</span><span class="badge">Nuova data e ora</span></div><div class="setting"><span>Annulla</span><span class="badge">Nessun messaggio (test)</span></div><p class="notice">WhatsApp: il messaggio viene preparato e devi premere Invia per consegnarlo al cliente.</p></div><div class="box"><h3>Altre impostazioni</h3><div class="setting"><span>Notifiche promemoria</span><input id="reminders" type="checkbox" ${state.reminders?'checked':''}></div><div class="setting"><span>Modalità demo</span><span class="badge">DISATTIVA</span></div><p class="notice">Connessione protetta a Supabase. Nessun dato demo.</p><button class="secondary" data-act="refresh">Aggiorna dati</button><button class="secondary" data-act="push-test">Prova notifiche</button><button class="danger" data-act="logout">Esci</button></div>`}
-function renderBarbers(){return state.barbers.map(x=>`<div class="setting"><div><strong>${escapeHTML(x.name)}</strong> <span class="badge">${x.active?'Attivo':'Disattivato'}</span>${x.id===1?'<div class="muted" style="font-size:12px">Titolare</div>':''}</div><div class="stack"><button class="secondary" data-act="togglebarber" data-id="${x.id}">${x.active?'Disattiva':'Attiva'}</button>${x.id!==1?`<button class="danger" data-act="removebarber" data-id="${x.id}">Elimina</button>`:''}</div></div>`).join('')}
+function renderBarbers(){return state.barbers.map(x=>`<div class="setting"><div><strong>${escapeHTML(x.name)}</strong> <span class="badge">${x.active?'Attivo':'Disattivato'}</span>${x.id===1?'<div class="muted" style="font-size:12px">Titolare</div>':''}</div><div class="stack"><button class="secondary" type="button" data-hours-barber="${x.id}">Periodo e orario</button><button class="secondary" data-act="togglebarber" data-id="${x.id}">${x.active?'Disattiva':'Attiva'}</button>${x.id!==1?`<button class="danger" data-act="removebarber" data-id="${x.id}">Elimina</button>`:''}</div></div>`).join('')}
 function formBooking(existing){const x=existing||{date:currentDate,start:'09:00',name:'',phone:'',service:'Taglio capelli',duration:20,barber:1};return `<div class="section-heading"><h2>${existing?'Modifica prenotazione':'Nuova prenotazione'}</h2><button class="secondary" data-act="back">← Indietro</button></div><div class="box"><form id="bookingForm" class="fields"><label>Data<input name="date" type="date" value="${x.date}" required></label><label>Ora<input name="start" type="time" value="${x.start}" required></label><label>Servizio<select id="serviceSelect" name="service">${services.map(([n])=>`<option ${x.service===n?'selected':''}>${escapeHTML(n)}</option>`).join('')}${!services.some(s=>s[0]===x.service)?`<option selected>${escapeHTML(x.service)}</option>`:''}</select></label>${existing?'':`<label>Numero clienti<select id="customerCountSelect" name="customer_count"><option value="1">1 cliente</option><option value="2">2 clienti</option><option value="3">3 clienti</option></select></label>`}<label>Durata totale (min)<input type="number" name="duration" min="5" max="240" value="${x.duration}" ${existing?'':'readonly'} required></label>${existing?'':`<div class="fieldwide notice">Prezzo totale: <strong id="bookingTotalPrice">15,00 €</strong> · durata e prezzo calcolati per tutti i clienti.</div>`}<label>Barbiere<select name="barber">${state.barbers.filter(b=>b.active||b.id===x.barber).map(b=>`<option value="${b.id}" ${String(x.barber)===String(b.id)?'selected':''}>${escapeHTML(b.name)}</option>`).join('')}</select></label>${existing?`<label>Stato<select name="status"><option value="pending" ${x.status==='pending'?'selected':''}>In attesa</option><option value="confirmed" ${x.status==='confirmed'?'selected':''}>Confermato</option></select></label>`:`<div class="fieldwide notice">Stato: <strong>Confermato automaticamente</strong>. Dopo il salvataggio si apre WhatsApp con il messaggio pronto da inviare.</div>`}<label class="fieldwide">Nome cliente<input name="name" required maxlength="90" value="${escapeHTML(x.name)}"></label><label class="fieldwide">Telefono<input name="phone" required maxlength="30" value="${escapeHTML(x.phone)}"></label><button class="goldbtn filled fieldwide">${existing?'Salva modifiche':'Aggiungi prenotazione'}</button></form><p class="notice">Il sistema verifica i conflitti con gli appuntamenti e le fasce bloccate.</p></div>`}
 function moveToContent(target='content'){
  const el=target==='calendarDetail'?$('#calendarDetail'):target==='bookingForm'?$('#bookingForm'):$('#content');
@@ -1169,4 +1169,84 @@ input:focus,select:focus,textarea:focus{outline-color:var(--theme-accent)!import
 .theme-box{margin-top:14px}.theme-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.theme-heading h3{margin:0}.theme-heading span{font-size:12px;color:var(--theme-text)}.theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px;margin-top:12px}.theme-choice{display:flex;flex-direction:column;gap:8px;align-items:stretch;padding:9px;border:1px solid var(--border);border-radius:11px;background:var(--theme-bg);color:var(--theme-text);text-align:left}.theme-choice:hover,.theme-choice.is-active{border:2px solid var(--theme-accent);padding:8px}.theme-choice.is-active{box-shadow:0 0 0 2px color-mix(in srgb,var(--theme-accent) 24%,transparent)}.theme-swatches{display:grid;grid-template-columns:repeat(5,1fr);height:22px;border-radius:6px;overflow:hidden}.theme-swatches i{display:block}.theme-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:600px){.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
+<style>
+#vertexHoursDialog{width:min(560px,94vw);max-height:88vh;overflow:auto;background:var(--theme-panel,#14202a);color:var(--theme-text,#fff);border:1px solid var(--theme-accent2,#b89955);border-radius:16px;padding:20px}
+#vertexHoursDialog::backdrop{background:#0009}
+#vertexHoursDialog .hours-day{border-top:1px solid #8886;padding:10px 0}
+#vertexHoursDialog .hours-range{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+#vertexHoursDialog input[type=time]{width:115px}
+#vertexHoursDialog .hours-dates,#vertexHoursDialog .hours-actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+#vertexHoursDialog label{display:inline-flex;gap:6px;align-items:center}
+#vertexHoursDialog .hours-dates label{flex-direction:column;align-items:start}
+</style>
+<dialog id="vertexHoursDialog"><div id="vertexHoursContent"></div></dialog>
+<script>
+(function(){
+const days=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
+const dlg=document.getElementById('vertexHoursDialog'), content=document.getElementById('vertexHoursContent');
+let barberId=null;
+const defaults=()=>Object.fromEntries(days.map((_,i)=>[String(i+1),i===4?[{from:'09:00',to:'12:00'},{from:'14:30',to:'20:00'}]:[{from:'09:00',to:i===6?'17:00':'20:00'}]]));
+async function hoursRpc(name,args){
+ await refreshToken();
+ const response=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+session.access_token},body:JSON.stringify(args)});
+ const result=await response.json().catch(()=>null);
+ if(!response.ok)throw Error(result?.message||'Errore di connessione');
+ return result;
+}
+function rangeRow(from='09:00',to='20:00'){
+ const row=document.createElement('div');row.className='hours-range';
+ row.innerHTML='<span>Dalle</span><input type="time" step="900" required><span>alle</span><input type="time" step="900" required><button type="button" class="secondary" data-hours-remove>−</button>';
+ const inputs=row.querySelectorAll('input');inputs[0].value=from;inputs[1].value=to;return row;
+}
+function showForm(config,name){
+ const weekly=config?.weekly||defaults(), today=romeParts(new Date()).day;
+ const future=new Date(Date.now()+30*86400000);
+ content.innerHTML='<h2>Periodo e orario</h2><p id="hoursBarberName"></p><form id="vertexHoursForm"><div class="hours-dates"><label>Dal <input name="from" type="date" required></label><label>Al <input name="to" type="date" required></label></div><p>Seleziona i giorni e le fasce di lavoro.</p><div id="hoursDays"></div><p class="notice">Fuori dal periodo e dalle fasce scelte non saranno disponibili nuove prenotazioni online. Le prenotazioni esistenti restano.</p><div class="hours-actions"><button class="goldbtn filled" type="submit">Salva orario</button><button type="button" class="secondary" data-hours-reset>Ripristina orario libero</button><button type="button" class="secondary" data-hours-close>Chiudi</button></div><p id="hoursError" role="status"></p></form>';
+ content.querySelector('#hoursBarberName').textContent=name;
+ const form=content.querySelector('form');form.elements.from.value=config?.date_from||today;form.elements.to.value=config?.date_to||romeParts(future).day;
+ const list=content.querySelector('#hoursDays');
+ days.forEach((name,i)=>{
+  const d=document.createElement('div');d.className='hours-day';d.dataset.day=String(i+1);
+  d.innerHTML='<label><input type="checkbox" class="hours-check"> <strong>'+name+'</strong></label><div class="hours-ranges"></div><button type="button" class="secondary" data-hours-add>＋ Aggiungi fascia</button>';
+  const ranges=weekly[String(i+1)]||[];d.querySelector('.hours-check').checked=ranges.length>0;
+  (ranges.length?ranges:[{from:'09:00',to:'20:00'}]).forEach(r=>d.querySelector('.hours-ranges').append(rangeRow(r.from,r.to)));
+  syncDay(d);list.append(d);
+ });
+}
+function syncDay(d){const on=d.querySelector('.hours-check').checked;d.querySelectorAll('.hours-ranges input,.hours-ranges button,[data-hours-add]').forEach(x=>x.disabled=!on);d.querySelector('.hours-ranges').style.display=on?'':'none';d.querySelector('[data-hours-add]').style.display=on?'':'none';}
+document.addEventListener('click',async e=>{
+ const opener=e.target.closest('[data-hours-barber]');
+ if(opener){
+  if(!session)return;barberId=Number(opener.dataset.hoursBarber);
+  const b=state.barbers.find(x=>Number(x.id)===barberId);if(!b)return;
+  try{const c=await hoursRpc('vertex_staff_hours_get',{p_barber_id:barberId});showForm(c,b.name);dlg.showModal();}catch(err){toast('Orario non disponibile: '+err.message);}return;
+ }
+ if(!dlg.contains(e.target))return;
+ const d=e.target.closest('.hours-day');
+ if(e.target.closest('[data-hours-close]')){dlg.close();return;}
+ if(e.target.closest('[data-hours-add]')&&d){d.querySelector('.hours-ranges').append(rangeRow('09:00','12:00'));return;}
+ if(e.target.closest('[data-hours-remove]')&&d){const row=e.target.closest('.hours-range');if(d.querySelectorAll('.hours-range').length>1)row.remove();else d.querySelector('.hours-check').checked=false;syncDay(d);return;}
+ if(e.target.closest('[data-hours-reset]')){
+  if(!confirm('Rimuovere il periodo e gli orari personalizzati per questo barbiere?'))return;
+  try{await hoursRpc('vertex_staff_hours_reset',{p_barber_id:barberId});dlg.close();toast('Orario personalizzato rimosso');}catch(err){content.querySelector('#hoursError').textContent=err.message;}return;
+ }
+});
+dlg.addEventListener('change',e=>{if(e.target.classList.contains('hours-check'))syncDay(e.target.closest('.hours-day'));});
+dlg.addEventListener('submit',async e=>{
+ if(e.target.id!=='vertexHoursForm')return;e.preventDefault();
+ const form=e.target, error=form.querySelector('#hoursError'), weekly={};
+ for(const d of form.querySelectorAll('.hours-day')){
+  if(!d.querySelector('.hours-check').checked)continue;
+  const ranges=Array.from(d.querySelectorAll('.hours-range'),r=>{const a=r.querySelectorAll('input');return {from:a[0].value,to:a[1].value};});
+  if(ranges.some(r=>!r.from||r.to<=r.from)){error.textContent='Verifica gli orari di fine.';return;}
+  weekly[d.dataset.day]=ranges;
+ }
+ if(form.elements.to.value<form.elements.from.value){error.textContent='La data finale precede quella iniziale.';return;}
+ const button=form.querySelector('[type=submit]');button.disabled=true;error.textContent='';
+ try{const result=await hoursRpc('vertex_staff_hours_save',{p_barber_id:barberId,p_from:form.elements.from.value,p_to:form.elements.to.value,p_weekly:weekly});
+  dlg.close();toast(result?.conflicts?'Orario salvato. Prenotazioni esistenti fuori orario: '+result.conflicts:'Orario salvato');
+ }catch(err){error.textContent=err.message;}finally{button.disabled=false;}
+});
+})();
+</script>
 </body></html>
