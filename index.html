@@ -424,54 +424,65 @@ const D=todayISO();
 let state={barbers:[],bookings:[],blocks:[],reminders:true};let view=['bookings','settings'].includes(new URLSearchParams(window.location.search).get('view'))?new URLSearchParams(window.location.search).get('view'):'home',currentDate=D,calendarMonth=D.slice(0,7),editing=null,bookingStatusFilter=new URLSearchParams(window.location.search).get('status')==='pending'?'pending':'all';
 const $=s=>document.querySelector(s),escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Ogni tema usa cinque colori: fondo, pannelli, oro, accento e testo.
-const THEME_FAMILIES=[
- ['Blu zaffiro',218,72],['Blu notte',211,52],['Petrolio',190,60],
- ['Smeraldo',155,48],['Verde oliva',86,34],['Acciaio',205,24],
- ['Ghiaccio',193,42],['Titanio',225,15],['Champagne',43,32]
+// Cinque colori per tema, nell'ordine fondo, pannelli, accento, dettagli, testo.
+const VERTEX_PALETTES=[
+ ['Oro Zaffiro','#08090c','#14233a','#f0c66c','#508acb','#fff1d2'],
+ ['Oro Smeraldo','#090c0b','#17352c','#e9bb63','#59b995','#f5efdf'],
+ ['Platino Petrolio','#080d11','#16343b','#dbe5e8','#47a8a4','#f2f4eb'],
+ ['Champagne Oceano','#0b0c10','#102c46','#f1d49a','#3697b6','#fff5e3'],
+ ['Bronzo Bosco','#0b0d0a','#26382a','#dfa76b','#81ae72','#f8f0db'],
+ ['Oro Grafite','#0a0a0c','#24262c','#e8bd59','#8296ad','#f4f1e8'],
+ ['Argento Cobalto','#080b14','#17244a','#d7e3f3','#5687f5','#f2f5ff'],
+ ['Ambra Oliva','#0c0d09','#303723','#f0ba57','#a2ad64','#fff2d6'],
+ ['Titanio Laguna','#080e10','#17373b','#d4e1de','#50bdb4','#eaf9f4'],
+ ['Oro Ardesia','#0a0d10','#25323a','#e9c471','#809fae','#f6f0df'],
+ ['Champagne Giada','#0a0e0b','#204036','#e8cf99','#68bda0','#f5f2e5'],
+ ['Rame Acciaio','#0c0c0e','#273039','#e3ad7d','#8faac0','#f4ede3'],
+ ['Oro Blu Notte','#070910','#142039','#f3ca74','#668bc4','#f9f2df'],
+ ['Platino Foresta','#090e0c','#183126','#d7e1d7','#72ae88','#f0f3e7'],
+ ['Bronzo Teal','#090d0d','#163238','#dfaa70','#4eafb1','#f8ecda'],
+ ['Oro Salvia','#0c0d0b','#29372e','#e7c576','#95b59a','#f4f0e2'],
+ ['Argento Mare','#080d13','#163345','#d5dfe6','#5bafcd','#edf5f5'],
+ ['Champagne Titanio','#0b0b0c','#2b2c31','#efd39d','#9da8b6','#fcf3df'],
+ ['Oro Pino','#090c0a','#17372f','#f0c363','#48a881','#f2f4de'],
+ ['Ambra Oceano','#0a0b10','#183040','#eeb26a','#5da8c5','#f8ebd9'],
+ ['Platino Oliva','#0b0d0b','#323826','#dce2d2','#9caf72','#f5f3e8'],
+ ['Oro Ghiaccio','#080b12','#1c2b3c','#f1ca76','#82c6dc','#f3f6fa'],
+ ['Rame Smeraldo','#0a0d0b','#194035','#dfaa81','#58bc92','#f8efdf'],
+ ['Champagne Zaffiro','#090a12','#1b2850','#f0d7a2','#7399f1','#f9f3e6'],
+ ['Argento Petrolio','#080c0e','#16383d','#dce4e4','#4e9fa8','#f0f5ef'],
+ ['Oro Acciaio','#0a0b0c','#293039','#e9c174','#86adc4','#f6f1e5'],
+ ['Bronzo Notte','#090b12','#202c45','#e2a76e','#7295c9','#f8edda'],
+ ['Titanio Giada','#0a0d0b','#244139','#d6ded9','#6db99b','#eff5e9'],
+ ['Oro Laguna','#080d0e','#17373b','#efc879','#4ab9bb','#f5f1df'],
+ ['Champagne Bosco','#0b0d0a','#283729','#efd6a2','#83ad78','#f9f2df']
 ];
-function makeThemes(){
- const themes=[];
- for(const [family,hue,sat] of THEME_FAMILIES){
-  for(let v=0;v<10;v++){
-   const h=hue+(v-4.5)*.8, gold=38+v*.85;
-   const bg=`hsl(${h.toFixed(1)} ${Math.max(12,sat*.35).toFixed(1)}% ${(2.5+v*.20).toFixed(1)}%)`;
-   const panel=`hsl(${h.toFixed(1)} ${Math.max(15,sat*.40).toFixed(1)}% ${(6+v*.40).toFixed(1)}%)`;
-   const accent=`hsl(${gold.toFixed(1)} 68% ${(65+v*.7).toFixed(1)}%)`;
-   const accent2=`hsl(${h.toFixed(1)} ${sat}% ${(56+v*.9).toFixed(1)}%)`;
-   const text=`hsl(42 20% ${(91+v*.5).toFixed(1)}%)`;
-   const id=themes.length;
-   themes.push({id,name:family+' '+String(v+1).padStart(2,'0'),colors:[bg,panel,accent,accent2,text]});
-  }
- }
- return themes;
-}
+function makeThemes(){return VERTEX_PALETTES.map(([name,...colors],id)=>({id,name,colors}));}
 const APP_THEMES=makeThemes();
 let selectedThemeId=0,themeSaveInProgress=false;
-try{const cached=Number(localStorage.getItem('vertex_admin_theme_cache'));if(Number.isInteger(cached)&&cached>=0&&cached<APP_THEMES.length)selectedThemeId=cached;}catch{}
+try{const cached=Number(localStorage.getItem('vertex_admin_theme_cache'));if(Number.isInteger(cached)&&cached>=0)selectedThemeId=cached%APP_THEMES.length;}catch{}
 function applyTheme(id){const theme=APP_THEMES[Number(id)];if(!theme)return;selectedThemeId=theme.id;const root=document.documentElement;['--theme-bg','--theme-panel','--theme-accent','--theme-accent2','--theme-text'].forEach((key,i)=>root.style.setProperty(key,theme.colors[i]));root.style.setProperty('--bg',theme.colors[0]);root.style.setProperty('--panel',theme.colors[1]);root.style.setProperty('--gold',theme.colors[2]);root.style.setProperty('--gold2',theme.colors[3]);root.style.setProperty('--border',`color-mix(in srgb, ${theme.colors[3]} 52%, ${theme.colors[0]})`);root.style.setProperty('--muted',`color-mix(in srgb, ${theme.colors[4]} 72%, ${theme.colors[1]})`);try{localStorage.setItem('vertex_admin_theme_cache',String(theme.id));}catch{}const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme.colors[0];updateThemePickerState();}
 async function themeAuthRequest(method='GET',body){await refreshToken();const send=()=>fetch(SB_URL+'/auth/v1/user',{method,headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+session.access_token},...(body?{body:JSON.stringify(body)}:{})});let response=await send();if(response.status===401){await refreshToken(true);response=await send();}const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.msg||data.message||data.error_description||data.error||'Errore sincronizzazione tema');return data;}
-async function syncThemeFromAccount(){if(!session||themeSaveInProgress)return;const before=selectedThemeId;const user=await themeAuthRequest('GET');if(themeSaveInProgress||selectedThemeId!==before)return;const id=Number(user.user_metadata?.vertex_admin_theme_id);if(Number.isInteger(id)&&id>=0&&id<APP_THEMES.length&&id!==selectedThemeId)applyTheme(id);}
+async function syncThemeFromAccount(){if(!session||themeSaveInProgress)return;const before=selectedThemeId;const user=await themeAuthRequest('GET');if(themeSaveInProgress||selectedThemeId!==before)return;const id=Number(user.user_metadata?.vertex_admin_theme_id);if(Number.isInteger(id)&&id>=0&&id%APP_THEMES.length!==selectedThemeId)applyTheme(id%APP_THEMES.length);}
 async function saveThemeToAccount(id){const user=await themeAuthRequest('GET');const metadata={...(user.user_metadata||{}),vertex_admin_theme_id:Number(id)};await themeAuthRequest('PUT',{data:metadata});}
-function themeDots(id){
- const start=Math.floor(id/7)*7;
- return APP_THEMES.slice(start,start+7).map(t=>`<button type="button" class="theme-dot ${t.id===id?'is-active':''}" data-theme-id="${t.id}" aria-label="${t.name}" title="${t.name}" aria-pressed="${t.id===id}"><span style="--swatch:conic-gradient(${t.colors[0]} 0 20%,${t.colors[1]} 20% 40%,${t.colors[2]} 40% 60%,${t.colors[3]} 60% 80%,${t.colors[4]} 80% 100%)"></span></button>`).join('');
+function themeBands(colors){
+ return colors.map(c=>`<i style="background:${c}"></i>`).join('');
 }
 function themePicker(){
  const t=APP_THEMES[selectedThemeId];
  return `<div class="box theme-box"><div class="theme-heading"><h3>Colori app</h3><span id="themeSyncState">${APP_THEMES.length} palette</span></div>
- <div class="theme-selector"><button type="button" class="theme-arrow" data-theme-move="-1" aria-label="Tema precedente">‹</button>
- <div class="theme-dots">${themeDots(selectedThemeId)}</div>
- <button type="button" class="theme-arrow" data-theme-move="1" aria-label="Tema successivo">›</button></div>
- <div class="theme-current"><span class="theme-current-name">${t.name}</span><span class="theme-current-colors">${t.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</span></div></div>`;
+ <details class="theme-picker"><summary><span class="theme-current-colors">${themeBands(t.colors)}</span><span class="theme-current-name">${t.name}</span><span class="theme-chevron">⌄</span></summary>
+ <div class="theme-picker-tools"><button type="button" data-theme-jump="top">↑ Inizio</button><button type="button" data-theme-jump="bottom">↓ Fine</button><button type="button" data-theme-close>Chiudi</button></div>
+ <div class="theme-scroll" tabindex="0" aria-label="Elenco palette"><div class="theme-list">${APP_THEMES.map(p=>`<button type="button" class="theme-tile ${p.id===selectedThemeId?'is-active':''}" data-theme-id="${p.id}" aria-pressed="${p.id===selectedThemeId}"><span class="theme-bands" aria-hidden="true">${themeBands(p.colors)}</span><span>${p.name}</span></button>`).join('')}</div></div></details></div>`;
 }
 function updateThemePickerState(){
- const dots=document.querySelector('.theme-dots');if(!dots)return;
- const focused=dots.contains(document.activeElement);
- dots.innerHTML=themeDots(selectedThemeId);
  const t=APP_THEMES[selectedThemeId], name=document.querySelector('.theme-current-name'), colors=document.querySelector('.theme-current-colors');
  if(name)name.textContent=t.name;
- if(colors)colors.innerHTML=t.colors.map(c=>`<i style="background:${c}"></i>`).join('');
- if(focused)dots.querySelector('.is-active')?.focus();
+ if(colors)colors.innerHTML=themeBands(t.colors);
+ document.querySelectorAll('.theme-tile').forEach(button=>{
+  const active=Number(button.dataset.themeId)===selectedThemeId;
+  button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));
+ });
 }
 const services=[['Taglio capelli',15,20],['Capelli e shampoo',17,20],['Capelli e barba',20,20],['Capelli e barba e shampoo',22,25],['Taglio bambino (fino a 10 anni)',10,15],['Taglio da 11 anni',15,15],['Barba con la lametta',6,10],['Barba con la macchinetta',5,10],['Offerta speciale',35,45],['Sopracciglia con filo',5,10]];
 function save(){}function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hidden');setTimeout(()=>e.classList.add('hidden'),2400)}
@@ -726,17 +737,24 @@ async function queueThemeSave(id){
  }finally{themeSaveInProgress=false;}
 }
 document.addEventListener('click',e=>{
- const move=e.target.closest('[data-theme-move]'),choice=e.target.closest('[data-theme-id]');
- if(!move&&!choice)return;
- const id=move?(selectedThemeId+Number(move.dataset.themeMove)+APP_THEMES.length)%APP_THEMES.length:Number(choice.dataset.themeId);
- if(!Number.isInteger(id)||id<0||id>=APP_THEMES.length)return;
+ const jump=e.target.closest('[data-theme-jump]'),close=e.target.closest('[data-theme-close]'),choice=e.target.closest('.theme-tile[data-theme-id]');
+ if(jump){const scroll=jump.closest('.theme-picker').querySelector('.theme-scroll');scroll.scrollTop=jump.dataset.themeJump==='top'?0:scroll.scrollHeight;return;}
+ if(close){close.closest('details').open=false;return;}
+ if(!choice)return;
+ const id=Number(choice.dataset.themeId);if(!Number.isInteger(id)||id<0||id>=APP_THEMES.length)return;
  applyTheme(id);
+ const picker=choice.closest('details');if(picker){picker.open=false;picker.querySelector('summary').focus();}
  if(session)void queueThemeSave(id);
 });
-document.addEventListener('keydown',e=>{
- if(!e.target.closest('.theme-selector')||!['ArrowLeft','ArrowRight'].includes(e.key))return;
- e.preventDefault();document.querySelector('[data-theme-move="'+(e.key==='ArrowLeft'?'-1':'1')+'"]')?.click();
-});
+document.addEventListener('toggle',e=>{
+ const picker=e.target;if(!picker.matches?.('.theme-picker')||!picker.open)return;
+ const scroll=picker.querySelector('.theme-scroll'),active=picker.querySelector('.theme-tile.is-active');
+ if(scroll&&active)requestAnimationFrame(()=>{
+  if(!picker.open)return;
+  const r=active.getBoundingClientRect(),box=scroll.getBoundingClientRect();
+  if(r.top<box.top||r.bottom>box.bottom)scroll.scrollTop+=r.top-box.top;
+ });
+},true);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||!session)return;const a=b.dataset.act,id=b.dataset.id;
 if(a==='vertex-arrived'){
  const x=fetchId(id);if(!x||x.status!=='confirmed')return toast('Disponibile solo per prenotazioni confermate');
@@ -1232,18 +1250,22 @@ input,select,textarea,.fields input,.fields select,.fields textarea,.topcontrols
 input:focus,select:focus,textarea:focus{outline-color:var(--theme-accent)!important}
 #vertexLogin{background:var(--theme-bg)!important;color:var(--theme-text)!important}#vertexLogin .login-box{background:var(--theme-panel)!important;color:var(--theme-text)!important;border-color:var(--theme-accent2)!important}#vertexLogin h2,#vertexLogin p{color:var(--theme-accent)!important}#vertexLogin input{background:var(--theme-bg)!important;color:var(--theme-text)!important;border-color:var(--theme-accent2)!important}#vertexLogin button{background:var(--theme-accent)!important;color:var(--theme-bg)!important}
 .theme-box{margin-top:14px;padding:14px}
-.theme-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.theme-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .theme-heading h3{margin:0}.theme-heading span{font-size:12px;color:var(--theme-text);opacity:.8}
-.theme-selector{display:flex;align-items:center;justify-content:center;gap:5px;margin:9px 0 3px}
-.theme-selector button{display:grid;place-items:center;padding:0;border:0;background:transparent;color:var(--theme-text);flex-shrink:0}
-.theme-selector .theme-arrow{width:32px;height:36px;border:1px solid var(--theme-accent2);border-radius:9px;font:26px/1 Georgia,serif;color:var(--theme-accent)}
-.theme-dots{display:flex;align-items:center;justify-content:center;gap:1px;min-width:0}
-.theme-dot{width:30px;height:36px;border-radius:50%}
-.theme-dot span{display:block;width:17px;height:17px;border-radius:50%;background:var(--swatch);border:1px solid var(--theme-text)}
-.theme-dot.is-active span{outline:2px solid var(--theme-accent);outline-offset:3px}
-.theme-current{display:flex;justify-content:center;align-items:center;gap:9px;min-height:22px;font-size:12px;color:var(--theme-text)}
-.theme-current-colors{display:flex;gap:3px}.theme-current-colors i{width:9px;height:9px;border:1px solid #ffffff55;border-radius:50%}
-@media(max-width:350px){.theme-dot{width:25px}.theme-selector{gap:3px}.theme-selector .theme-arrow{width:27px}}
+.theme-picker summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;border:1px solid var(--theme-accent2);border-radius:11px;padding:9px 12px;color:var(--theme-text)}
+.theme-picker summary::-webkit-details-marker{display:none}
+.theme-chevron{margin-left:auto;font-size:21px;line-height:1}.theme-picker[open] .theme-chevron{transform:rotate(180deg)}
+.theme-current-colors,.theme-bands{display:flex;flex-direction:column;overflow:hidden;border-radius:4px;flex-shrink:0;border:1px solid #ffffff44}
+.theme-current-colors{width:37px;height:25px}.theme-current-colors i,.theme-bands i{display:block;flex:1;min-height:0}
+.theme-current-name{font-weight:700;font-size:14px}
+.theme-picker-tools{display:flex;gap:7px;margin:10px 0 7px;flex-wrap:wrap}
+.theme-picker-tools button{border:1px solid var(--theme-accent2);background:var(--theme-panel);color:var(--theme-text);padding:7px 12px;border-radius:8px;font-size:13px}
+.theme-picker-tools [data-theme-close]{margin-left:auto}
+.theme-scroll{max-height:min(340px,48vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-color:var(--theme-accent2) var(--theme-panel);padding:3px}
+.theme-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.theme-tile{display:flex;align-items:center;gap:7px;text-align:left;min-height:53px;padding:6px;border:1px solid var(--border);border-radius:9px;background:var(--theme-panel);color:var(--theme-text);font-size:12px;line-height:1.2}
+.theme-bands{width:30px;height:36px}.theme-tile.is-active{outline:2px solid var(--theme-accent);outline-offset:-2px}
+@media(max-width:600px){.theme-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <style>
 #vertexHoursDialog{width:min(560px,94vw);max-height:88vh;overflow:auto;background:var(--theme-panel,#14202a);color:var(--theme-text,#fff);border:1px solid var(--theme-accent2,#b89955);border-radius:16px;padding:20px}
