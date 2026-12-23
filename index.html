@@ -423,17 +423,56 @@ const datePlus=(iso,days)=>{const x=new Date(iso+'T12:00:00');x.setDate(x.getDat
 const D=todayISO();
 let state={barbers:[],bookings:[],blocks:[],reminders:true};let view=['bookings','settings'].includes(new URLSearchParams(window.location.search).get('view'))?new URLSearchParams(window.location.search).get('view'):'home',currentDate=D,calendarMonth=D.slice(0,7),editing=null,bookingStatusFilter=new URLSearchParams(window.location.search).get('status')==='pending'?'pending':'all';
 const $=s=>document.querySelector(s),escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const THEME_FAMILIES=[['Oro',42,24,18],['Blu notte',216,62,18],['Verde foresta',145,48,20],['Turchese',180,54,18],['Indaco',238,55,22],['Viola',270,44,22],['Acciaio',205,28,14],['Smeraldo',158,58,18],['Ghiaccio',190,48,18]];
-function makeThemes(){const out=[];for(let g=0;g<THEME_FAMILIES.length;g++){const [family,hue,sat,shift]=THEME_FAMILIES[g];for(let v=0;v<10;v++){const h=(hue+(v-4.5)*1.7+360)%360, variation=v%5;const bg=`hsl(${h.toFixed(1)} ${Math.max(14,sat*.25)}% ${3.5+variation*.45}% )`,panel=`hsl(${h.toFixed(1)} ${Math.max(16,sat*.32)}% ${7+variation*.75}% )`,accent=`hsl(${h.toFixed(1)} ${Math.min(78,sat+8)}% ${55+(v%4)*3}% )`,accent2=`hsl(${(h+shift+360)%360} ${Math.max(25,sat-10)}% ${61+(v%3)*3}% )`,text=`hsl(${h.toFixed(1)} 18% ${91+(v%3)*2}% )`;out.push({id:g*10+v,name:family+' '+String(v+1).padStart(2,'0'),colors:[bg,panel,accent,accent2,text]});}}return out;}
+// Ogni tema usa cinque colori: fondo, pannelli, oro, accento e testo.
+const THEME_FAMILIES=[
+ ['Blu zaffiro',218,72],['Blu notte',211,52],['Petrolio',190,60],
+ ['Smeraldo',155,48],['Verde oliva',86,34],['Acciaio',205,24],
+ ['Ghiaccio',193,42],['Titanio',225,15],['Champagne',43,32]
+];
+function makeThemes(){
+ const themes=[];
+ for(const [family,hue,sat] of THEME_FAMILIES){
+  for(let v=0;v<10;v++){
+   const h=hue+(v-4.5)*.8, gold=38+v*.85;
+   const bg=`hsl(${h.toFixed(1)} ${Math.max(12,sat*.35).toFixed(1)}% ${(2.5+v*.20).toFixed(1)}%)`;
+   const panel=`hsl(${h.toFixed(1)} ${Math.max(15,sat*.40).toFixed(1)}% ${(6+v*.40).toFixed(1)}%)`;
+   const accent=`hsl(${gold.toFixed(1)} 68% ${(65+v*.7).toFixed(1)}%)`;
+   const accent2=`hsl(${h.toFixed(1)} ${sat}% ${(56+v*.9).toFixed(1)}%)`;
+   const text=`hsl(42 20% ${(91+v*.5).toFixed(1)}%)`;
+   const id=themes.length;
+   themes.push({id,name:family+' '+String(v+1).padStart(2,'0'),colors:[bg,panel,accent,accent2,text]});
+  }
+ }
+ return themes;
+}
 const APP_THEMES=makeThemes();
 let selectedThemeId=0,themeSaveInProgress=false;
 try{const cached=Number(localStorage.getItem('vertex_admin_theme_cache'));if(Number.isInteger(cached)&&cached>=0&&cached<APP_THEMES.length)selectedThemeId=cached;}catch{}
 function applyTheme(id){const theme=APP_THEMES[Number(id)];if(!theme)return;selectedThemeId=theme.id;const root=document.documentElement;['--theme-bg','--theme-panel','--theme-accent','--theme-accent2','--theme-text'].forEach((key,i)=>root.style.setProperty(key,theme.colors[i]));root.style.setProperty('--bg',theme.colors[0]);root.style.setProperty('--panel',theme.colors[1]);root.style.setProperty('--gold',theme.colors[2]);root.style.setProperty('--gold2',theme.colors[3]);root.style.setProperty('--border',`color-mix(in srgb, ${theme.colors[3]} 52%, ${theme.colors[0]})`);root.style.setProperty('--muted',`color-mix(in srgb, ${theme.colors[4]} 72%, ${theme.colors[1]})`);try{localStorage.setItem('vertex_admin_theme_cache',String(theme.id));}catch{}const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme.colors[0];updateThemePickerState();}
 async function themeAuthRequest(method='GET',body){await refreshToken();const send=()=>fetch(SB_URL+'/auth/v1/user',{method,headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+session.access_token},...(body?{body:JSON.stringify(body)}:{})});let response=await send();if(response.status===401){await refreshToken(true);response=await send();}const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.msg||data.message||data.error_description||data.error||'Errore sincronizzazione tema');return data;}
-async function syncThemeFromAccount(){if(!session||themeSaveInProgress)return;const user=await themeAuthRequest('GET');const id=Number(user.user_metadata?.vertex_admin_theme_id);if(Number.isInteger(id)&&id>=0&&id<APP_THEMES.length&&id!==selectedThemeId)applyTheme(id);}
+async function syncThemeFromAccount(){if(!session||themeSaveInProgress)return;const before=selectedThemeId;const user=await themeAuthRequest('GET');if(themeSaveInProgress||selectedThemeId!==before)return;const id=Number(user.user_metadata?.vertex_admin_theme_id);if(Number.isInteger(id)&&id>=0&&id<APP_THEMES.length&&id!==selectedThemeId)applyTheme(id);}
 async function saveThemeToAccount(id){const user=await themeAuthRequest('GET');const metadata={...(user.user_metadata||{}),vertex_admin_theme_id:Number(id)};await themeAuthRequest('PUT',{data:metadata});}
-function themePicker(){return `<div class="box theme-box"><div class="theme-heading"><h3>Temi dell'applicazione</h3><span id="themeSyncState">90 palette</span></div><p class="notice">Scegli una palette: i cinque colori cambiano l'aspetto dell'intero Admin e si sincronizzano sui dispositivi collegati allo stesso account.</p><div class="theme-grid">${APP_THEMES.map(t=>`<button type="button" class="theme-choice ${t.id===selectedThemeId?'is-active':''}" data-theme-id="${t.id}" aria-pressed="${t.id===selectedThemeId}" title="${t.name}"><span class="theme-swatches">${t.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span class="theme-name">${t.name}</span></button>`).join('')}</div></div>`;}
-function updateThemePickerState(){document.querySelectorAll('[data-theme-id]').forEach(button=>{const active=Number(button.dataset.themeId)===selectedThemeId;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});}
+function themeDots(id){
+ const start=Math.floor(id/7)*7;
+ return APP_THEMES.slice(start,start+7).map(t=>`<button type="button" class="theme-dot ${t.id===id?'is-active':''}" data-theme-id="${t.id}" aria-label="${t.name}" title="${t.name}" aria-pressed="${t.id===id}"><span style="--swatch:conic-gradient(${t.colors[0]} 0 20%,${t.colors[1]} 20% 40%,${t.colors[2]} 40% 60%,${t.colors[3]} 60% 80%,${t.colors[4]} 80% 100%)"></span></button>`).join('');
+}
+function themePicker(){
+ const t=APP_THEMES[selectedThemeId];
+ return `<div class="box theme-box"><div class="theme-heading"><h3>Colori app</h3><span id="themeSyncState">${APP_THEMES.length} palette</span></div>
+ <div class="theme-selector"><button type="button" class="theme-arrow" data-theme-move="-1" aria-label="Tema precedente">‹</button>
+ <div class="theme-dots">${themeDots(selectedThemeId)}</div>
+ <button type="button" class="theme-arrow" data-theme-move="1" aria-label="Tema successivo">›</button></div>
+ <div class="theme-current"><span class="theme-current-name">${t.name}</span><span class="theme-current-colors">${t.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</span></div></div>`;
+}
+function updateThemePickerState(){
+ const dots=document.querySelector('.theme-dots');if(!dots)return;
+ const focused=dots.contains(document.activeElement);
+ dots.innerHTML=themeDots(selectedThemeId);
+ const t=APP_THEMES[selectedThemeId], name=document.querySelector('.theme-current-name'), colors=document.querySelector('.theme-current-colors');
+ if(name)name.textContent=t.name;
+ if(colors)colors.innerHTML=t.colors.map(c=>`<i style="background:${c}"></i>`).join('');
+ if(focused)dots.querySelector('.is-active')?.focus();
+}
 const services=[['Taglio capelli',15,20],['Capelli e shampoo',17,20],['Capelli e barba',20,20],['Capelli e barba e shampoo',22,25],['Taglio bambino (fino a 10 anni)',10,15],['Taglio da 11 anni',15,15],['Barba con la lametta',6,10],['Barba con la macchinetta',5,10],['Offerta speciale',35,45],['Sopracciglia con filo',5,10]];
 function save(){}function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hidden');setTimeout(()=>e.classList.add('hidden'),2400)}
 function localDate(d){return new Date(d+'T12:00:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}function shortBookingDate(d){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d||''));return m?m[3]+'/'+m[2]:'';}function endTime(t,d){let [h,m]=t.split(':').map(Number);return String(Math.floor((h*60+m+d)/60)%24).padStart(2,'0')+':'+String((h*60+m+d)%60).padStart(2,'0')}function minutes(t){let [h,m]=t.split(':').map(Number);return h*60+m}
@@ -673,7 +712,31 @@ function openNew(){editing='new';view='bookings';render('new');}
 function bindApp(){document.querySelectorAll('.nav button').forEach(x=>x.addEventListener('click',()=>{view=x.dataset.view;editing=null;render('content');}));$('#globalDate').value=currentDate;$('#globalDate').addEventListener('change',e=>updateDate(e.target.value||D));
 document.querySelectorAll('[data-stat-filter]').forEach(b=>b.addEventListener('click',()=>{if(!session)return;bookingStatusFilter=b.dataset.statFilter;view='bookings';editing=null;render('content');}));
 document.addEventListener('change',e=>{if(e.target.id==='statusFilter'){bookingStatusFilter=e.target.value;$('#bookingList').innerHTML=listBookings();stats();moveToContent('content');}if(e.target.id==='serviceSelect'||e.target.id==='customerCountSelect'){const form=$('#bookingForm');const m=services.find(s=>s[0]===form?.elements.service.value);if(m){const count=editing==='new'?Number(form.elements.customer_count?.value||1):Number(fetchId(editing)?.customer_count||1);form.elements.duration.value=m[2]*count;const total=$('#bookingTotalPrice');if(total)total.textContent=new Intl.NumberFormat('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}).format(m[1]*count)+' €';}}if(e.target.id==='language'){e.target.value='it';toast('Lingua italiana');}});
-document.addEventListener('click',async e=>{const choice=e.target.closest('[data-theme-id]');if(!choice)return;const id=Number(choice.dataset.themeId);if(!Number.isInteger(id)||id<0||id>=APP_THEMES.length)return;applyTheme(id);if(!session){toast('Accedi per sincronizzare il tema');return;}themeSaveInProgress=true;const stateLabel=$('#themeSyncState');if(stateLabel)stateLabel.textContent='Sincronizzazione…';try{await saveThemeToAccount(id);if(stateLabel)stateLabel.textContent='Sincronizzato';toast('Tema sincronizzato sui dispositivi');}catch(error){if(stateLabel)stateLabel.textContent='Non sincronizzato';toast('Tema applicato qui; sincronizzazione non riuscita');console.warn('Tema non sincronizzato:',error);}finally{themeSaveInProgress=false;}});
+let pendingThemeSave=null;
+async function queueThemeSave(id){
+ pendingThemeSave=id;if(themeSaveInProgress)return;
+ themeSaveInProgress=true;
+ try{
+  while(pendingThemeSave!==null){
+   const next=pendingThemeSave;pendingThemeSave=null;
+   const stateLabel=$('#themeSyncState');if(stateLabel)stateLabel.textContent='Sincronizzazione…';
+   try{await saveThemeToAccount(next);if(pendingThemeSave===null&&stateLabel)stateLabel.textContent='Sincronizzato';}
+   catch(error){if(pendingThemeSave===null&&stateLabel)stateLabel.textContent='Non sincronizzato';console.warn('Tema non sincronizzato:',error);}
+  }
+ }finally{themeSaveInProgress=false;}
+}
+document.addEventListener('click',e=>{
+ const move=e.target.closest('[data-theme-move]'),choice=e.target.closest('[data-theme-id]');
+ if(!move&&!choice)return;
+ const id=move?(selectedThemeId+Number(move.dataset.themeMove)+APP_THEMES.length)%APP_THEMES.length:Number(choice.dataset.themeId);
+ if(!Number.isInteger(id)||id<0||id>=APP_THEMES.length)return;
+ applyTheme(id);
+ if(session)void queueThemeSave(id);
+});
+document.addEventListener('keydown',e=>{
+ if(!e.target.closest('.theme-selector')||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();document.querySelector('[data-theme-move="'+(e.key==='ArrowLeft'?'-1':'1')+'"]')?.click();
+});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||!session)return;const a=b.dataset.act,id=b.dataset.id;
 if(a==='vertex-arrived'){
  const x=fetchId(id);if(!x||x.status!=='confirmed')return toast('Disponibile solo per prenotazioni confermate');
@@ -1168,8 +1231,19 @@ html,body{background:var(--theme-bg)!important;color:var(--theme-text)!important
 input,select,textarea,.fields input,.fields select,.fields textarea,.topcontrols input,.topcontrols select{background-color:var(--theme-panel)!important;color:var(--theme-text)!important;border-color:var(--theme-accent2)!important;accent-color:var(--theme-accent)!important}
 input:focus,select:focus,textarea:focus{outline-color:var(--theme-accent)!important}
 #vertexLogin{background:var(--theme-bg)!important;color:var(--theme-text)!important}#vertexLogin .login-box{background:var(--theme-panel)!important;color:var(--theme-text)!important;border-color:var(--theme-accent2)!important}#vertexLogin h2,#vertexLogin p{color:var(--theme-accent)!important}#vertexLogin input{background:var(--theme-bg)!important;color:var(--theme-text)!important;border-color:var(--theme-accent2)!important}#vertexLogin button{background:var(--theme-accent)!important;color:var(--theme-bg)!important}
-.theme-box{margin-top:14px}.theme-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.theme-heading h3{margin:0}.theme-heading span{font-size:12px;color:var(--theme-text)}.theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px;margin-top:12px}.theme-choice{display:flex;flex-direction:column;gap:8px;align-items:stretch;padding:9px;border:1px solid var(--border);border-radius:11px;background:var(--theme-bg);color:var(--theme-text);text-align:left}.theme-choice:hover,.theme-choice.is-active{border:2px solid var(--theme-accent);padding:8px}.theme-choice.is-active{box-shadow:0 0 0 2px color-mix(in srgb,var(--theme-accent) 24%,transparent)}.theme-swatches{display:grid;grid-template-columns:repeat(5,1fr);height:22px;border-radius:6px;overflow:hidden}.theme-swatches i{display:block}.theme-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:600px){.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.theme-box{margin-top:14px;padding:14px}
+.theme-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.theme-heading h3{margin:0}.theme-heading span{font-size:12px;color:var(--theme-text);opacity:.8}
+.theme-selector{display:flex;align-items:center;justify-content:center;gap:5px;margin:9px 0 3px}
+.theme-selector button{display:grid;place-items:center;padding:0;border:0;background:transparent;color:var(--theme-text);flex-shrink:0}
+.theme-selector .theme-arrow{width:32px;height:36px;border:1px solid var(--theme-accent2);border-radius:9px;font:26px/1 Georgia,serif;color:var(--theme-accent)}
+.theme-dots{display:flex;align-items:center;justify-content:center;gap:1px;min-width:0}
+.theme-dot{width:30px;height:36px;border-radius:50%}
+.theme-dot span{display:block;width:17px;height:17px;border-radius:50%;background:var(--swatch);border:1px solid var(--theme-text)}
+.theme-dot.is-active span{outline:2px solid var(--theme-accent);outline-offset:3px}
+.theme-current{display:flex;justify-content:center;align-items:center;gap:9px;min-height:22px;font-size:12px;color:var(--theme-text)}
+.theme-current-colors{display:flex;gap:3px}.theme-current-colors i{width:9px;height:9px;border:1px solid #ffffff55;border-radius:50%}
+@media(max-width:350px){.theme-dot{width:25px}.theme-selector{gap:3px}.theme-selector .theme-arrow{width:27px}}
 </style>
 <style>
 #vertexHoursDialog{width:min(560px,94vw);max-height:88vh;overflow:auto;background:var(--theme-panel,#14202a);color:var(--theme-text,#fff);border:1px solid var(--theme-accent2,#b89955);border-radius:16px;padding:20px}
