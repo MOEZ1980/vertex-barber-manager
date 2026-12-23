@@ -426,42 +426,30 @@ const $=s=>document.querySelector(s),escapeHTML=s=>String(s??'').replace(/[&<>"'
 // Ogni tema usa cinque colori: fondo, pannelli, oro, accento e testo.
 // Cinque colori per tema, nell'ordine fondo, pannelli, accento, dettagli, testo.
 const VERTEX_PALETTES=[
- ['Oro Zaffiro','#08090c','#14233a','#f0c66c','#508acb','#fff1d2'],
- ['Oro Smeraldo','#090c0b','#17352c','#e9bb63','#59b995','#f5efdf'],
- ['Platino Petrolio','#080d11','#16343b','#dbe5e8','#47a8a4','#f2f4eb'],
- ['Champagne Oceano','#0b0c10','#102c46','#f1d49a','#3697b6','#fff5e3'],
- ['Bronzo Bosco','#0b0d0a','#26382a','#dfa76b','#81ae72','#f8f0db'],
- ['Oro Grafite','#0a0a0c','#24262c','#e8bd59','#8296ad','#f4f1e8'],
- ['Argento Cobalto','#080b14','#17244a','#d7e3f3','#5687f5','#f2f5ff'],
- ['Ambra Oliva','#0c0d09','#303723','#f0ba57','#a2ad64','#fff2d6'],
- ['Titanio Laguna','#080e10','#17373b','#d4e1de','#50bdb4','#eaf9f4'],
- ['Oro Ardesia','#0a0d10','#25323a','#e9c471','#809fae','#f6f0df'],
- ['Champagne Giada','#0a0e0b','#204036','#e8cf99','#68bda0','#f5f2e5'],
- ['Rame Acciaio','#0c0c0e','#273039','#e3ad7d','#8faac0','#f4ede3'],
- ['Oro Blu Notte','#070910','#142039','#f3ca74','#668bc4','#f9f2df'],
- ['Platino Foresta','#090e0c','#183126','#d7e1d7','#72ae88','#f0f3e7'],
- ['Bronzo Teal','#090d0d','#163238','#dfaa70','#4eafb1','#f8ecda'],
- ['Oro Salvia','#0c0d0b','#29372e','#e7c576','#95b59a','#f4f0e2'],
- ['Argento Mare','#080d13','#163345','#d5dfe6','#5bafcd','#edf5f5'],
- ['Champagne Titanio','#0b0b0c','#2b2c31','#efd39d','#9da8b6','#fcf3df'],
- ['Oro Pino','#090c0a','#17372f','#f0c363','#48a881','#f2f4de'],
- ['Ambra Oceano','#0a0b10','#183040','#eeb26a','#5da8c5','#f8ebd9'],
- ['Platino Oliva','#0b0d0b','#323826','#dce2d2','#9caf72','#f5f3e8'],
- ['Oro Ghiaccio','#080b12','#1c2b3c','#f1ca76','#82c6dc','#f3f6fa'],
- ['Rame Smeraldo','#0a0d0b','#194035','#dfaa81','#58bc92','#f8efdf'],
- ['Champagne Zaffiro','#090a12','#1b2850','#f0d7a2','#7399f1','#f9f3e6'],
- ['Argento Petrolio','#080c0e','#16383d','#dce4e4','#4e9fa8','#f0f5ef'],
- ['Oro Acciaio','#0a0b0c','#293039','#e9c174','#86adc4','#f6f1e5'],
- ['Bronzo Notte','#090b12','#202c45','#e2a76e','#7295c9','#f8edda'],
- ['Titanio Giada','#0a0d0b','#244139','#d6ded9','#6db99b','#eff5e9'],
- ['Oro Laguna','#080d0e','#17373b','#efc879','#4ab9bb','#f5f1df'],
- ['Champagne Bosco','#0b0d0a','#283729','#efd6a2','#83ad78','#f9f2df']
+ ['Nero Oro Zaffiro','#050505','#151b26','#e7bd60','#508fdf','#fff1d2'],
+ ['Nero Oro Smeraldo','#050505','#14251d','#e7bd60','#54b887','#f7efdb'],
+ ['Nero Oro Petrolio','#050505','#12262b','#e7bd60','#44a6ad','#f4f0e2'],
+ ['Nero Oro Cobalto','#050505','#151e33','#e7bd60','#467bf0','#f4f0e5'],
+ ['Nero Oro Oliva','#050505','#22261a','#e7bd60','#a0ad61','#f8efd6'],
+ ['Nero Oro Acciaio','#050505','#1c2228','#e7bd60','#8ca8bf','#f6f1e4'],
+ ['Nero Oro Laguna','#050505','#142725','#e7bd60','#55c3b4','#f4f1e5'],
+ ['Nero Oro Ambra','#050505','#291e13','#e7bd60','#df9843','#fff0d4'],
+ ['Nero Oro Giada','#050505','#17271e','#e7bd60','#7dbd93','#f4f0e2'],
+ ['Nero Oro Oceano','#050505','#14232f','#e7bd60','#398fb0','#f4f1e7'],
+ ['Nero Oro Grafite','#050505','#202124','#e7bd60','#a5abb5','#f8efdc'],
+ ['Nero Oro Bosco','#050505','#18251b','#e7bd60','#77a95b','#f4efd9'],
+ ['Nero Oro Platino','#050505','#222326','#f0c96e','#c3cdd5','#fff4de'],
+ ['Nero Oro Bronzo','#050505','#281e16','#e5b65b','#b9824e','#f9efdd'],
+ ['Nero Oro Ghiaccio','#050505','#18242b','#efc66c','#8dc9df','#f3f5ef'],
+ ['Nero Oro Avorio','#050505','#24211b','#e3b457','#c7aa78','#fff4df'],
+ ['Nero Oro Notte','#050505','#111c2c','#f0cc75','#647da9','#f7f0dd'],
+ ['Nero Oro Salvia','#050505','#1d2821','#eac36a','#91b39b','#f5efdd']
 ];
 function makeThemes(){return VERTEX_PALETTES.map(([name,...colors],id)=>({id,name,colors}));}
 const APP_THEMES=makeThemes();
 let selectedThemeId=0,themeSaveInProgress=false;
 try{const cached=Number(localStorage.getItem('vertex_admin_theme_cache'));if(Number.isInteger(cached)&&cached>=0)selectedThemeId=cached%APP_THEMES.length;}catch{}
-function applyTheme(id){const theme=APP_THEMES[Number(id)];if(!theme)return;selectedThemeId=theme.id;const root=document.documentElement;['--theme-bg','--theme-panel','--theme-accent','--theme-accent2','--theme-text'].forEach((key,i)=>root.style.setProperty(key,theme.colors[i]));root.style.setProperty('--bg',theme.colors[0]);root.style.setProperty('--panel',theme.colors[1]);root.style.setProperty('--gold',theme.colors[2]);root.style.setProperty('--gold2',theme.colors[3]);root.style.setProperty('--border',`color-mix(in srgb, ${theme.colors[3]} 52%, ${theme.colors[0]})`);root.style.setProperty('--muted',`color-mix(in srgb, ${theme.colors[4]} 72%, ${theme.colors[1]})`);try{localStorage.setItem('vertex_admin_theme_cache',String(theme.id));}catch{}const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme.colors[0];updateThemePickerState();}
+function applyTheme(id){const theme=APP_THEMES[Number(id)];if(!theme)return;selectedThemeId=theme.id;const root=document.documentElement;['--theme-bg','--theme-panel','--theme-accent','--theme-accent2','--theme-text'].forEach((key,i)=>root.style.setProperty(key,theme.colors[i]));root.style.setProperty('--bg',theme.colors[0]);root.style.setProperty('--panel',theme.colors[1]);root.style.setProperty('--gold',theme.colors[2]);root.style.setProperty('--gold2',theme.colors[3]);root.style.setProperty('--border',`color-mix(in srgb, ${theme.colors[2]} 42%, ${theme.colors[0]})`);root.style.setProperty('--muted',`color-mix(in srgb, ${theme.colors[4]} 72%, ${theme.colors[1]})`);try{localStorage.setItem('vertex_admin_theme_cache',String(theme.id));}catch{}const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme.colors[0];updateThemePickerState();}
 async function themeAuthRequest(method='GET',body){await refreshToken();const send=()=>fetch(SB_URL+'/auth/v1/user',{method,headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+session.access_token},...(body?{body:JSON.stringify(body)}:{})});let response=await send();if(response.status===401){await refreshToken(true);response=await send();}const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.msg||data.message||data.error_description||data.error||'Errore sincronizzazione tema');return data;}
 async function syncThemeFromAccount(){if(!session||themeSaveInProgress)return;const before=selectedThemeId;const user=await themeAuthRequest('GET');if(themeSaveInProgress||selectedThemeId!==before)return;const id=Number(user.user_metadata?.vertex_admin_theme_id);if(Number.isInteger(id)&&id>=0&&id%APP_THEMES.length!==selectedThemeId)applyTheme(id%APP_THEMES.length);}
 async function saveThemeToAccount(id){const user=await themeAuthRequest('GET');const metadata={...(user.user_metadata||{}),vertex_admin_theme_id:Number(id)};await themeAuthRequest('PUT',{data:metadata});}
@@ -1236,11 +1224,11 @@ button[data-act="pay-unpaid"].is-selected {
 </style>
 
 <style id="vertex-90-theme-system">
-:root{--theme-bg:#080b10;--theme-panel:#111923;--theme-accent:#edc76e;--theme-accent2:#65a9c5;--theme-text:#f2f5fa;--bg:var(--theme-bg)!important;--panel:var(--theme-panel)!important;--gold:var(--theme-accent)!important;--gold2:var(--theme-accent2)!important;--muted:var(--theme-text)!important;--border:color-mix(in srgb,var(--theme-accent2) 52%,var(--theme-bg))!important;color-scheme:dark}
+:root{--theme-bg:#050505;--theme-panel:#151b26;--theme-accent:#e7bd60;--theme-accent2:#508fdf;--theme-text:#fff1d2;--bg:var(--theme-bg)!important;--panel:var(--theme-panel)!important;--gold:var(--theme-accent)!important;--gold2:var(--theme-accent2)!important;--muted:var(--theme-text)!important;--border:color-mix(in srgb,var(--theme-accent) 42%,var(--theme-bg))!important;color-scheme:dark}
 html,body{background:var(--theme-bg)!important;color:var(--theme-text)!important}
 .app,.page{background:var(--theme-bg)!important;color:var(--theme-text)!important;border-color:var(--border)!important}
 .intro,.box,.booking,.stat,.blocked,.daycell,.message-panel,.message-content,.setting,.card,.today label,.topcontrols,.selector{background-color:var(--theme-panel)!important;background-image:none!important;border-color:var(--border)!important;color:var(--theme-text)!important;box-shadow:none!important}
-.hero,.section-heading,.nav{border-color:var(--theme-accent2)!important}
+.hero,.section-heading,.nav{border-color:var(--theme-accent)!important}
 .section-heading h2,.box h3,.owner p,.stat strong,.time,.booking-payment-label,.theme-heading h3{color:var(--theme-accent)!important}
 .owner h2,.bname,.bdetails,.notice,.muted,.today small{color:var(--theme-text)!important}
 .goldbtn,.secondary,button[data-act],.nav button{background-color:var(--theme-panel)!important;background-image:none!important;color:var(--theme-text)!important;border-color:var(--theme-accent2)!important;box-shadow:none!important}
@@ -1523,4 +1511,14 @@ document.addEventListener('click',e=>{
 })();
 </script>
 
+<style id="vertex-nero-oro-finish">
+/* Oro per titoli, contorni e selezione. Il quinto colore resta leggibile. */
+.section-heading h2,.box h3,.theme-heading h3,.owner p,.stat strong,.time{color:var(--theme-accent)!important}
+.box,.booking,.stat,.blocked,.daycell,.setting,.card,.intro{border-color:color-mix(in srgb,var(--theme-accent) 42%,var(--theme-bg))!important}
+.hero,.section-heading,.nav{border-color:var(--theme-accent)!important}
+.goldbtn,.secondary,.nav button.active{border-color:var(--theme-accent)!important}
+.theme-picker summary,.theme-picker-tools button{border-color:var(--theme-accent)}
+.theme-current-colors{width:42px;height:30px}
+.theme-bands{width:34px;height:40px}
+</style>
 </body></html>
