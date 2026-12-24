@@ -508,7 +508,10 @@ function messageFor(kind,x,previous){
   `📅 ${when} · ${x.service}`,
   `✂️ ${vertexBookingCode(x.id)}`,
   '📍 Via Terraglio 111, Frescada, Preganziol (TV)',
-  MAPS_URL
+  MAPS_URL,
+  '',
+  'Per modificare il tuo appuntamento, rispondi a questo messaggio con MODIFICA.',
+  'Per disdirlo, rispondi con DISDICI.'
  ].join('\n');
  if(kind==='reject')return [
   `Ciao ${x.name},`,
@@ -622,7 +625,7 @@ async function vertexArrivalLoad(){
 }
 setInterval(()=>{void vertexArrivalLoad()},20000);
 function vertexArrivalBadge(x){const r=vertexArrivalState.get(String(x.id));if(!r)return '';
- const labels={on_way:'🟢 Cliente in arrivo',late:'🟡 In ritardo',arrived:'🔵 Cliente arrivato'};
+ const labels={on_way:'🟢 Cliente in arrivo',late:'🟡 In ritardo',arrived:'🔵 Cliente arrivato',confirmed:'✅ Cliente ha confermato',modify_requested:'🟡 Richiesta modifica',cancelled:'❌ Cliente ha annullato'};
  return `<div style="display:inline-block;margin-top:5px;border:1px solid #b8a05e;background:#091625;color:#f4d48d;padding:5px 9px;border-radius:8px;font-weight:700;font-size:12px">${labels[r.reply]||''}${r.reply==='late'?' · '+Number(r.delay_minutes||0)+' min':''}</div>`;
 }
 function bookingCard(x){
