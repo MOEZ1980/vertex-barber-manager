@@ -478,6 +478,7 @@ function blockedOverlap(date,start,end,barber){const a=minutes(start),z=minutes(
 function stats(){const active=state.bookings.filter(x=>!['cancelled','rejected'].includes(x.status));$('#nToday').textContent=active.filter(x=>x.date===currentDate).length;$('#nConfirmed').textContent=active.filter(x=>x.status==='confirmed').length;$('#nPending').textContent=active.filter(x=>x.status==='pending').length;$('#nClients').textContent=new Set(active.map(x=>x.phone)).size;$('#dateLabel').textContent=localDate(currentDate);document.querySelectorAll('[data-stat-filter]').forEach(b=>b.classList.toggle('active-filter',view==='bookings'&&bookingStatusFilter===b.dataset.statFilter))}
 const BOOKING_URL='https://www.vertexhammami.it/#prenota';
 const MAPS_URL='https://www.google.com/maps/search/?api=1&query=VERTEX%20HAMMAMI&query_place_id=ChIJ4606CpIJeUcRbBb5pm9VDqM';
+const CONFIRM_MAPS_URL='https://maps.app.goo.gl/nJkYNUztNhPAuqzM8';
 let lastMessage='';
 let pendingScrollMode=null;
 // Stesso codice pubblico visualizzato in VERTEX_SCHERMO_LIVE.html.
@@ -503,15 +504,12 @@ function reminderMessage(x,remaining){
 function messageFor(kind,x,previous,manageUrl){
  const when=`${localDate(x.date)} alle ${x.start}`;
  if(kind==='confirm')return [
-  '*VERTEX HAMMAMI* ★★★★★',
-  `Ciao ${x.name}! Appuntamento confermato.`,
-  `📅 ${when} · ${x.service}`,
-  `✂️ ${vertexBookingCode(x.id)}`,
-  '📍 Via Terraglio 111, Frescada, Preganziol (TV)',
-  MAPS_URL,
-  '',
-  'Per modificare o disdire l’appuntamento, apri questo link:',
-  manageUrl || ''
+  '*VERTEX HAMMAMI*',
+  `Ciao ${x.name}, appuntamento confermato ✅`,
+  `📅 ${when}`,
+  `✂️ ${x.service} · Codice ${vertexBookingCode(x.id)}`,
+  `📍 Indicazioni: ${CONFIRM_MAPS_URL}`,
+  `✏️ Modifica o annulla: ${manageUrl || ''}`
  ].join('\n');
  if(kind==='reject')return [
   `Ciao ${x.name},`,
