@@ -425,27 +425,24 @@ let state={barbers:[],bookings:[],blocks:[],reminders:true};let view=['bookings'
 const $=s=>document.querySelector(s),escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Ogni tema usa cinque colori: fondo, pannelli, oro, accento e testo.
 // Cinque colori per tema, nell'ordine fondo, pannelli, accento, dettagli, testo.
-const VERTEX_PALETTES=[
- ['Nero Oro Zaffiro','#050505','#151b26','#e7bd60','#508fdf','#fff1d2'],
- ['Nero Oro Smeraldo','#050505','#14251d','#e7bd60','#54b887','#f7efdb'],
- ['Nero Oro Petrolio','#050505','#12262b','#e7bd60','#44a6ad','#f4f0e2'],
- ['Nero Oro Cobalto','#050505','#151e33','#e7bd60','#467bf0','#f4f0e5'],
- ['Nero Oro Oliva','#050505','#22261a','#e7bd60','#a0ad61','#f8efd6'],
- ['Nero Oro Acciaio','#050505','#1c2228','#e7bd60','#8ca8bf','#f6f1e4'],
- ['Nero Oro Laguna','#050505','#142725','#e7bd60','#55c3b4','#f4f1e5'],
- ['Nero Oro Ambra','#050505','#291e13','#e7bd60','#df9843','#fff0d4'],
- ['Nero Oro Giada','#050505','#17271e','#e7bd60','#7dbd93','#f4f0e2'],
- ['Nero Oro Oceano','#050505','#14232f','#e7bd60','#398fb0','#f4f1e7'],
- ['Nero Oro Grafite','#050505','#202124','#e7bd60','#a5abb5','#f8efdc'],
- ['Nero Oro Bosco','#050505','#18251b','#e7bd60','#77a95b','#f4efd9'],
- ['Nero Oro Platino','#050505','#222326','#f0c96e','#c3cdd5','#fff4de'],
- ['Nero Oro Bronzo','#050505','#281e16','#e5b65b','#b9824e','#f9efdd'],
- ['Nero Oro Ghiaccio','#050505','#18242b','#efc66c','#8dc9df','#f3f5ef'],
- ['Nero Oro Avorio','#050505','#24211b','#e3b457','#c7aa78','#fff4df'],
- ['Nero Oro Notte','#050505','#111c2c','#f0cc75','#647da9','#f7f0dd'],
- ['Nero Oro Salvia','#050505','#1d2821','#eac36a','#91b39b','#f5efdd']
+const VERTEX_FAMILIES=[
+ ['Nero e Oro',42,64,'gold'],['Blu Notte',220,62],['Verde Bosco',145,54],['Petrolio',185,58],['Acciaio',205,18],['Oliva',82,48],['Ghiaccio',195,48],['Bronzo',34,55],['Smeraldo',155,55]
 ];
-function makeThemes(){return VERTEX_PALETTES.map(([name,...colors],id)=>({id,name,colors}));}
+function makeThemes(){
+ const themes=[];
+ for(const [family,hue,sat,special] of VERTEX_FAMILIES){
+  for(let v=0;v<10;v++){
+   const h=(hue+(v-4.5)*.42+360)%360, q=sat+(v-4.5)*.45;
+   const colors=special?['#000000','#100d07',`hsl(42 56% ${(34+v*.45).toFixed(1)}%)`,`hsl(42 64% ${(57+v*.45).toFixed(1)}%)`,`hsl(43 68% ${(82+v*.25).toFixed(1)}%)`]:[
+    `hsl(${h.toFixed(1)} ${Math.round(q*.28)}% 3.5%)`,`hsl(${h.toFixed(1)} ${Math.round(q*.38)}% 8.5%)`,
+    `hsl(${h.toFixed(1)} ${Math.round(q)}% ${(55+v*.65).toFixed(1)}%)`,`hsl(${h.toFixed(1)} ${Math.round(q*.88)}% ${(70+v*.55).toFixed(1)}%)`,
+    `hsl(${h.toFixed(1)} ${Math.max(14,Math.round(q*.35))}% ${(90+v*.35).toFixed(1)}%)`
+   ];
+   themes.push({id:themes.length,name:`${family} ${String(v+1).padStart(2,'0')}`,colors});
+  }
+ }
+ return themes;
+}
 const APP_THEMES=makeThemes();
 let selectedThemeId=0,themeSaveInProgress=false;
 try{const cached=Number(localStorage.getItem('vertex_admin_theme_cache'));if(Number.isInteger(cached)&&cached>=0)selectedThemeId=cached%APP_THEMES.length;}catch{}
