@@ -504,11 +504,11 @@ function reminderMessage(x,remaining){
 function messageFor(kind,x,previous,manageUrl){
  const when=`${localDate(x.date)} alle ${x.start}`;
  if(kind==='confirm')return [
+  `📍 Google Maps: ${CONFIRM_MAPS_URL}`,
   '*VERTEX HAMMAMI*',
   `Ciao ${x.name}, appuntamento confermato ✅`,
   `📅 ${when} · ${x.service}`,
   `Codice: ${vertexBookingCode(x.id)}`,
-  `📍 Google Maps: ${CONFIRM_MAPS_URL}`,
   '✏️ *MODIFICA APPUNTAMENTO*',
   '❌ *DISDICI APPUNTAMENTO*',
   'Apri il link e scegli cosa fare:',
