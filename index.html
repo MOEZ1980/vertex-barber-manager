@@ -508,6 +508,7 @@ function messageFor(kind,x,previous,manageUrl){
   `Ciao ${x.name}, appuntamento confermato ✅`,
   `📅 ${when} · ${x.service}`,
   `Codice: ${vertexBookingCode(x.id)}`,
+  `📍 Google Maps: ${CONFIRM_MAPS_URL}`,
   `✏️ Modifica o annulla: ${manageUrl || ''}`
  ].join('\n');
  if(kind==='reject')return [
