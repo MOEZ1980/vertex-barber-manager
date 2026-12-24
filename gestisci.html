@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#050505"><title>VERTEX HAMMAMI · Gestisci appuntamento</title>
+<style>
+:root{color-scheme:dark;--gold:#e8bd67;--line:#765a2c;--panel:#11100d;--muted:#c5b99f}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:18px;background:#050505;color:#f5f1e8;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main{width:min(440px,100%);padding:24px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,#16130d,#080808 58%);box-shadow:0 20px 70px #000}
+header{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px solid #554323;margin-bottom:18px}
+.logo{width:50px;height:50px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:25px}
+h1{font:700 19px Georgia,serif;letter-spacing:1.2px;color:var(--gold);margin:0}header p{font-size:11px;letter-spacing:2px;color:var(--muted);margin:5px 0 0}
+h2{font-size:19px;color:var(--gold);margin:0 0 8px}.copy{line-height:1.55;color:#e8e0cf;margin:0 0 16px}
+.card{border:1px solid #483a24;background:#0d0d0c;border-radius:15px;padding:14px;margin-bottom:16px;display:grid;gap:8px}
+.card span{color:var(--muted);font-size:12px}.card strong{color:var(--gold);font-size:17px}
+nav{display:grid;gap:10px}button{width:100%;min-height:52px;border-radius:13px;border:1px solid var(--gold);padding:12px;background:#14120d;color:var(--gold);font-size:15px;font-weight:750;cursor:pointer}
+button.primary{background:linear-gradient(120deg,#f1d28c,#bd8d3c);color:#100d07;border-color:#f1d28c}
+button.cancel{border-color:#9c554b;color:#f2b1a7}button:disabled{opacity:.55;cursor:default}
+#feedback{min-height:24px;margin:14px 0 0;text-align:center;line-height:1.5;color:var(--gold)}
+footer{border-top:1px solid #3c3323;margin-top:16px;padding-top:13px;text-align:center;color:#aaa08d;font-size:12px}
+a{color:var(--gold)}
+</style></head><body><main>
+<header><div class="logo" aria-hidden="true">✂</div><div><h1>VERTEX HAMMAMI</h1><p>BARBER SHOP · FRESCADA</p></div></header>
+<h2>Gestisci il tuo appuntamento</h2><p class="copy" id="intro">Controllo del link in corso…</p>
+<div class="card"><span>Appuntamento</span><strong id="when">Caricamento…</strong><span>Servizio</span><strong id="service">—</strong><span>Codice</span><strong id="code">—</strong></div>
+<nav id="actions" hidden><button class="primary" id="modify">✎ Modifica appuntamento</button><button class="cancel" id="cancel">✕ Disdici appuntamento</button></nav>
+<p id="feedback" role="status" aria-live="polite"></p>
+<footer>VERTEX HAMMAMI · Via Terraglio 111<br>Frescada, Preganziol (TV)</footer>
+</main><script>
+'use strict';
+const SB_URL='https://xdyrujptrggyhltljmlm.supabase.co';
+const SB_KEY='sb_publishable_PJLP34HkqWKZbwhsN65KKA_12wdK7V8';
+const SHOP_PHONE='393519552323';
+const token=new URLSearchParams(location.search).get('t')||'';
+const $=id=>document.getElementById(id);
+const call=async body=>{
+ const r=await fetch(SB_URL+'/functions/v1/vertex-arrival',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify(body)});
+ const data=await r.json().catch(()=>({}));
+ if(!r.ok)throw Error(data.error||'Operazione non riuscita.');
+ return data;
+};
+let booking=null,busy=false;
+function setBusy(value){busy=value;document.querySelectorAll('button').forEach(b=>b.disabled=value)}
+function showOutcome(text){$('actions').hidden=true;$('intro').textContent=text;$('feedback').textContent=text}
+function dateText(value){const d=new Date(value);return Number.isNaN(d.getTime())?'—':d.toLocaleString('it-IT',{timeZone:'Europe/Rome',weekday:'long',day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+async function load(){
+ if(!/^[0-9a-f]{32}$/.test(token)){showOutcome('Link non valido o scaduto. Contatta il salone.');return}
+ try{
+  booking=await call({action:'manage_view',token});
+  $('when').textContent=dateText(booking.starts_at);$('service').textContent=booking.service||'—';$('code').textContent=booking.code||'—';
+  if(booking.status==='cancelled')return showOutcome('Appuntamento disdetto. L’orario è stato liberato.');
+  if(booking.status!=='confirmed')return showOutcome('Questo appuntamento non è più attivo. Contatta il salone.');
+  if(booking.last_action==='modify_requested')return showOutcome('Hai già inviato una richiesta di modifica. Puoi contattare il salone su WhatsApp.');
+  $('intro').textContent='Scegli se chiedere una modifica o disdire il tuo appuntamento.';
+  $('actions').hidden=false;
+ }catch(e){showOutcome(e.message)}
+}
+$('modify').addEventListener('click',async()=>{
+ if(busy)return;setBusy(true);
+ try{
+  await call({action:'manage_action',token,choice:'modify_requested'});
+  const msg='Ciao VERTEX HAMMAMI, vorrei modificare il mio appuntamento '+(booking?.code||'')+' del '+dateText(booking?.starts_at)+'.';
+  location.href='https://wa.me/'+SHOP_PHONE+'?text='+encodeURIComponent(msg);
+ }catch(e){$('feedback').textContent=e.message;setBusy(false)}
+});
+$('cancel').addEventListener('click',async()=>{
+ if(busy||!confirm('Vuoi disdire questo appuntamento? L’orario verrà liberato.'))return;
+ setBusy(true);
+ try{await call({action:'manage_action',token,choice:'cancelled'});showOutcome('Appuntamento disdetto. L’orario è stato liberato.')}
+ catch(e){$('feedback').textContent=e.message;setBusy(false)}
+});
+void load();
+</script></body></html>
