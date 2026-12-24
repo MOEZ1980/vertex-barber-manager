@@ -506,9 +506,8 @@ function messageFor(kind,x,previous,manageUrl){
  if(kind==='confirm')return [
   '*VERTEX HAMMAMI*',
   `Ciao ${x.name}, appuntamento confermato ✅`,
-  `📅 ${when}`,
-  `✂️ ${x.service} · Codice ${vertexBookingCode(x.id)}`,
-  `📍 Indicazioni: ${CONFIRM_MAPS_URL}`,
+  `📅 ${when} · ${x.service}`,
+  `Codice: ${vertexBookingCode(x.id)}`,
   `✏️ Modifica o annulla: ${manageUrl || ''}`
  ].join('\n');
  if(kind==='reject')return [
