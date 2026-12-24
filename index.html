@@ -500,7 +500,7 @@ function reminderMessage(x,remaining){
   'Ti aspettiamo!'
  ].join('\n');
 }
-function messageFor(kind,x,previous){
+function messageFor(kind,x,previous,manageUrl){
  const when=`${localDate(x.date)} alle ${x.start}`;
  if(kind==='confirm')return [
   '*VERTEX HAMMAMI* ★★★★★',
@@ -510,11 +510,8 @@ function messageFor(kind,x,previous){
   '📍 Via Terraglio 111, Frescada, Preganziol (TV)',
   MAPS_URL,
   '',
-  '✏️ MODIFICA APPUNTAMENTO:',
-  'https://wa.me/393519552323?text='+encodeURIComponent('Ciao VERTEX HAMMAMI, vorrei modificare il mio appuntamento '+vertexBookingCode(x.id)+' del '+when+'.'),
-  '',
-  '❌ DISDICI APPUNTAMENTO:',
-  'https://wa.me/393519552323?text='+encodeURIComponent('Ciao VERTEX HAMMAMI, vorrei disdire il mio appuntamento '+vertexBookingCode(x.id)+' del '+when+'.')
+  'Per modificare o disdire l’appuntamento, apri questo link:',
+  manageUrl || ''
  ].join('\n');
  if(kind==='reject')return [
   `Ciao ${x.name},`,
@@ -705,7 +702,7 @@ async function loadBookingPayments(){
 }
 async function loadReal(){if(locked)return;locked=true;try{const [data,barberData]=await Promise.all([api('/functions/v1/admin-bookings',{action:'list'}),api('/functions/v1/admin-bookings',{action:'barbers_list'})]);const list=Array.isArray(data)?data:Array.isArray(data.bookings)?data.bookings:Array.isArray(data.data)?data.data:null;if(!list)throw Error('Risposta prenotazioni non valida');refreshUi(list,barberData.barbers||[]);void loadBookingPayments();void vertexArrivalLoad();toast(`Aggiornato · ${list.length} prenotazioni`);}catch(e){toast('Aggiornamento non riuscito: '+e.message);}finally{locked=false;}}
 function whatsappPhone(raw){let v=String(raw||'').replace(/[^\d+]/g,'');if(v.startsWith('+'))v=v.slice(1);if(v.startsWith('00'))v=v.slice(2);if(/^3\d{9}$/.test(v))v='39'+v;return /^\d{8,15}$/.test(v)?v:'';}
-function openWhatsapp(kind,x,previous){const number=whatsappPhone(x.phone),msg=messageFor(kind,x,previous);if(!number||!msg)return toast('Messaggio WhatsApp non disponibile: controlla il numero');window.open(`https://wa.me/${number}?text=${encodeURIComponent(msg)}`,'_blank','noopener');}
+async function openWhatsapp(kind,x,previous){const number=whatsappPhone(x.phone);if(!number)return toast('Messaggio WhatsApp non disponibile: controlla il numero');let manageUrl='';if(kind==='confirm'){try{const r=await api('/functions/v1/vertex-arrival',{action:'create_manage_link',booking_id:String(x.id)});if(!r.url||!r.url.startsWith('https://admin.vertexhammami.it/gestisci.html?t='))throw Error('Link non valido');manageUrl=r.url;}catch(e){return toast('Link gestione non disponibile: '+(e.message||'riprova'));}}const msg=messageFor(kind,x,previous,manageUrl);if(!msg)return toast('Messaggio WhatsApp non disponibile');window.open(`https://wa.me/${number}?text=${encodeURIComponent(msg)}`,'_blank','noopener');}
 function updateDate(date){currentDate=date;$('#globalDate').value=date;calendarMonth=date.slice(0,7);editing=null;view='calendar';render('calendar-day');}
 async function withAction(fn){if(locked)return;locked=true;try{await fn();await loadRealUnlocked();}catch(e){toast('Operazione non riuscita: '+e.message);}finally{locked=false;}}
 async function loadRealUnlocked(){const [d,b]=await Promise.all([api('/functions/v1/admin-bookings',{action:'list'}),api('/functions/v1/admin-bookings',{action:'barbers_list'})]);refreshUi(Array.isArray(d)?d:Array.isArray(d.bookings)?d.bookings:Array.isArray(d.data)?d.data:[],b.barbers||[]);void loadBookingPayments();}
