@@ -510,8 +510,11 @@ function messageFor(kind,x,previous){
   '📍 Via Terraglio 111, Frescada, Preganziol (TV)',
   MAPS_URL,
   '',
-  'Per modificare il tuo appuntamento, rispondi a questo messaggio con MODIFICA.',
-  'Per disdirlo, rispondi con DISDICI.'
+  '✏️ MODIFICA APPUNTAMENTO:',
+  'https://wa.me/393519552323?text='+encodeURIComponent('Ciao VERTEX HAMMAMI, vorrei modificare il mio appuntamento '+vertexBookingCode(x.id)+' del '+when+'.'),
+  '',
+  '❌ DISDICI APPUNTAMENTO:',
+  'https://wa.me/393519552323?text='+encodeURIComponent('Ciao VERTEX HAMMAMI, vorrei disdire il mio appuntamento '+vertexBookingCode(x.id)+' del '+when+'.')
  ].join('\n');
  if(kind==='reject')return [
   `Ciao ${x.name},`,
