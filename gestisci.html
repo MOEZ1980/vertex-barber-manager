@@ -1,70 +1,62 @@
 <!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#050505"><title>VERTEX HAMMAMI · Gestisci appuntamento</title>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#05090f"><title>VERTEX HAMMAMI · Gestisci appuntamento</title>
 <style>
-:root{color-scheme:dark;--gold:#e8bd67;--line:#765a2c;--panel:#11100d;--muted:#c5b99f}
-*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:18px;background:#050505;color:#f5f1e8;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-main{width:min(440px,100%);padding:24px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,#16130d,#080808 58%);box-shadow:0 20px 70px #000}
-header{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px solid #554323;margin-bottom:18px}
-.logo{width:50px;height:50px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:25px}
-h1{font:700 19px Georgia,serif;letter-spacing:1.2px;color:var(--gold);margin:0}header p{font-size:11px;letter-spacing:2px;color:var(--muted);margin:5px 0 0}
-h2{font-size:19px;color:var(--gold);margin:0 0 8px}.copy{line-height:1.55;color:#e8e0cf;margin:0 0 16px}
-.card{border:1px solid #483a24;background:#0d0d0c;border-radius:15px;padding:14px;margin-bottom:16px;display:grid;gap:8px}
-.card span{color:var(--muted);font-size:12px}.card strong{color:var(--gold);font-size:17px}
-nav{display:grid;gap:10px}button{width:100%;min-height:52px;border-radius:13px;border:1px solid var(--gold);padding:12px;background:#14120d;color:var(--gold);font-size:15px;font-weight:750;cursor:pointer}
-button.primary{background:linear-gradient(120deg,#f1d28c,#bd8d3c);color:#100d07;border-color:#f1d28c}
-button.cancel{border-color:#9c554b;color:#f2b1a7}button:disabled{opacity:.55;cursor:default}
-#feedback{min-height:24px;margin:14px 0 0;text-align:center;line-height:1.5;color:var(--gold)}
-footer{border-top:1px solid #3c3323;margin-top:16px;padding-top:13px;text-align:center;color:#aaa08d;font-size:12px}
-a{color:var(--gold)}
+:root{color-scheme:dark;--gold:#eac16c;--blue:#163b62;--green:#20c679}*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(circle at 50% 0%,#132945,#040810 60%,#020305);color:#f4f7fd;font:16px -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;padding:17px}
+main{width:min(720px,100%);background:linear-gradient(160deg,#0a1423,#04070d);border:1.5px solid #b9914c;border-radius:26px;padding:clamp(18px,4vw,32px);box-shadow:0 25px 65px #000b,0 0 28px #0b54a21c}
+header{display:flex;gap:14px;align-items:center;border-bottom:1px solid #1f3e5f;padding-bottom:15px;margin-bottom:16px}
+.logo{width:62px;height:62px;border:1px solid #c6a45d;background:#0b2039;border-radius:17px;display:grid;place-items:center;color:var(--gold);font-size:30px}
+h1{font:700 clamp(20px,4vw,28px) Georgia,serif;letter-spacing:1.4px;color:var(--gold);margin:0}header p{margin:5px 0 0;font-size:12px;letter-spacing:1px;color:#d9e4f5}
+.customer{font-size:clamp(22px,4vw,30px);font-weight:850;margin:18px 0}
+.manageNotice{margin:15px 0;padding:14px;text-align:center;border:1.5px solid #d6ac38;border-radius:16px;background:#211b0d;color:#ffe2a0;font-size:clamp(18px,4vw,24px);font-weight:900}
+.manageNotice small{display:block;margin-top:5px;color:#cbd6e5;font-size:13px;font-weight:600}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#081b2e;border:1px solid #274a70;border-radius:16px;padding:15px;margin-bottom:14px}
+.label{color:#aac9e6;font-weight:700;font-size:13px}.value{display:block;color:#f6d285;font-size:clamp(21px,4vw,29px);font-weight:900;margin-top:3px}
+button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:9px 0;border:1px solid;border-radius:14px;padding:14px 10px;font-size:clamp(16px,3vw,20px);font-weight:800;cursor:pointer;min-height:54px}
+button:disabled{opacity:.55;cursor:default}.go{background:#0d3d2b;color:#affcd4;border-color:#2bc57c}.late{background:#49390e;color:#ffe5a0;border-color:#dbb657}.arrived{background:#10365d;color:#b7dcff;border-color:#4095e4}.alt{background:#101820;border-color:#36506a;color:#e6edf5}
+#lateBox{display:none;gap:8px;margin:6px 0 10px}#lateBox.open{display:grid;grid-template-columns:repeat(3,1fr)}#lateBox button{font-size:14px;padding:11px 6px;min-height:46px;background:#0e2336;color:#f9d692;border-color:#876f3e}
+.form{background:#0b1c2d;border:1px solid #294c70;border-radius:18px;padding:15px;margin-top:12px}.form[hidden]{display:none}
+.field{display:grid;gap:6px;margin:9px 0;color:#b8cce0}.field input{width:100%;background:#050a11;color:#fff;border:1px solid #36506a;border-radius:10px;padding:12px;font:inherit}
+#feedback{min-height:22px;color:#f3d58f;margin:10px 0;text-align:center;line-height:1.5}
+footer{margin-top:14px;border-top:1px solid #234260;padding-top:12px;text-align:center;color:#aebcd0;font-size:13px}a{color:#f2d08d;text-decoration:underline;text-underline-offset:3px}
+.error{color:#ffcf68;text-align:center;font-size:20px;font-weight:800;padding:18px}
+@media(max-width:480px){.info{grid-template-columns:1fr 1fr;gap:8px;padding:12px}.logo{width:52px;height:52px}.info .label{font-size:12px}.value{font-size:21px}}
 </style></head><body><main>
-<header><div class="logo" aria-hidden="true">✂</div><div><h1>VERTEX HAMMAMI</h1><p>BARBER SHOP · FRESCADA</p></div></header>
-<h2>Gestisci il tuo appuntamento</h2><p class="copy" id="intro">Controllo del link in corso…</p>
-<div class="card"><span>Appuntamento</span><strong id="when">Caricamento…</strong><span>Servizio</span><strong id="service">—</strong><span>Codice</span><strong id="code">—</strong></div>
-<nav id="actions" hidden><button class="primary" id="modify">✎ Modifica appuntamento</button><button class="cancel" id="cancel">✕ Disdici appuntamento</button></nav>
-<p id="feedback" role="status" aria-live="polite"></p>
-<footer>VERTEX HAMMAMI · Via Terraglio 111<br>Frescada, Preganziol (TV)</footer>
-</main><script>
+<header><div class="logo" aria-hidden="true">✂</div><div><h1>VERTEX HAMMAMI</h1><p>BARBER SHOP · ★★★★★</p></div></header>
+<div id="content"><div class="error">Caricamento appuntamento…</div></div>
+<script>
 'use strict';
 const SB_URL='https://xdyrujptrggyhltljmlm.supabase.co';
 const SB_KEY='sb_publishable_PJLP34HkqWKZbwhsN65KKA_12wdK7V8';
-const SHOP_PHONE='393519552323';
 const token=new URLSearchParams(location.search).get('t')||'';
-const $=id=>document.getElementById(id);
-const call=async body=>{
- const r=await fetch(SB_URL+'/functions/v1/vertex-arrival',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify(body)});
- const data=await r.json().catch(()=>({}));
- if(!r.ok)throw Error(data.error||'Operazione non riuscita.');
- return data;
-};
-let booking=null,busy=false;
-function setBusy(value){busy=value;document.querySelectorAll('button').forEach(b=>b.disabled=value)}
-function showOutcome(text){$('actions').hidden=true;$('intro').textContent=text;$('feedback').textContent=text}
+const $=id=>document.getElementById(id),root=$('content');let booking=null,busy=false;
+const safe=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function call(body){const r=await fetch(SB_URL+'/functions/v1/vertex-arrival',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify({...body,token})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Operazione non riuscita.');return data}
 function dateText(value){const d=new Date(value);return Number.isNaN(d.getTime())?'—':d.toLocaleString('it-IT',{timeZone:'Europe/Rome',weekday:'long',day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}
-async function load(){
- if(!/^[0-9a-f]{32}$/.test(token)){showOutcome('Link non valido o scaduto. Contatta il salone.');return}
- try{
-  booking=await call({action:'manage_view',token});
-  $('when').textContent=dateText(booking.starts_at);$('service').textContent=booking.service||'—';$('code').textContent=booking.code||'—';
-  if(booking.status==='cancelled')return showOutcome('Appuntamento disdetto. L’orario è stato liberato.');
-  if(booking.status!=='confirmed')return showOutcome('Questo appuntamento non è più attivo. Contatta il salone.');
-  if(booking.last_action==='modify_requested')return showOutcome('Hai già inviato una richiesta di modifica. Puoi contattare il salone su WhatsApp.');
-  $('intro').textContent='Scegli se chiedere una modifica o disdire il tuo appuntamento.';
-  $('actions').hidden=false;
- }catch(e){showOutcome(e.message)}
+function localParts(value){const d=new Date(value),parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);const time=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d);return {day:parts,time}}
+function setBusy(value){busy=value;document.querySelectorAll('button,input').forEach(b=>b.disabled=value)}
+function outcome(text){root.innerHTML='<div class="error"></div>';root.firstElementChild.textContent=text}
+function render(){
+ if(!booking||booking.status!=='confirmed'){outcome(booking?.status==='cancelled'?'Appuntamento disdetto. L’orario è stato liberato.':'Link scaduto o appuntamento non più attivo. Contatta il salone.');return}
+ const p=localParts(booking.starts_at);
+ root.innerHTML=`<div class="customer">Ciao ${safe(booking.name||'')}</div><div class="manageNotice">MODIFICA IL TUO APPUNTAMENTO<small>Gestisci data, orario o disdici la prenotazione.</small></div>
+ <div class="info"><div><span class="label">Orario</span><strong class="value">${safe(p.time)}</strong><span>${safe(dateText(booking.starts_at).split(' alle ')[0])}</span></div><div><span class="label">Codice prenotazione</span><strong class="value">${safe(booking.code||'—')}</strong><span>${safe(booking.service||'—')}</span></div></div>
+ <button class="go" data-action="confirm">✓ Confermo, sto arrivando</button><button class="late" id="late">◷ Sono in ritardo</button>
+ <div id="lateBox"><button type="button" data-delay="5">5 minuti</button><button type="button" data-delay="10">10 minuti</button><button type="button" data-delay="15">15 minuti</button></div>
+ <button class="arrived" data-action="arrived">⌖ Sono arrivato</button>
+ <button class="alt" id="showModify">✎ MODIFICA IL TUO APPUNTAMENTO</button><button class="alt" data-action="cancel">✕ DISDICI IL TUO APPUNTAMENTO</button>
+ <form id="modifyForm" class="form" hidden><label class="field">Nuova data<input id="newDate" type="date" required></label><label class="field">Nuovo orario<input id="newTime" type="time" required></label><button class="arrived" type="submit">Salva modifica</button></form>
+ <div id="feedback" role="status" aria-live="polite"></div><footer>Via Terraglio 111, Frescada, Preganziol (TV)<br><a href="https://maps.app.goo.gl/nJkYNUztNhPAuqzM8" target="_blank" rel="noopener">Apri Google Maps</a></footer>`;
+ $('newDate').value=p.day;$('newTime').value=p.time;
+ $('late').onclick=()=>$('lateBox').classList.toggle('open');
+ document.querySelectorAll('[data-delay]').forEach(b=>b.onclick=()=>run({choice:'late',minutes:Number(b.dataset.delay)},'Ritardo comunicato: '+b.dataset.delay+' minuti.'));
+ document.querySelector('[data-action="confirm"]').onclick=()=>run({choice:'confirm'},'Grazie! Ti aspettiamo.');
+ document.querySelector('[data-action="arrived"]').onclick=()=>run({choice:'arrived'},'Arrivo registrato. A tra poco!');
+ document.querySelector('[data-action="cancel"]').onclick=()=>{if(confirm('Vuoi disdire questo appuntamento?'))run({choice:'cancelled'},'Appuntamento disdetto. L’orario è stato liberato.',true)};
+ $('showModify').onclick=()=>$('modifyForm').hidden=!$('modifyForm').hidden;
+ $('modifyForm').onsubmit=async e=>{e.preventDefault();await run({choice:'modify',day:$('newDate').value,time:$('newTime').value},'Appuntamento modificato correttamente.',false,true)};
 }
-$('modify').addEventListener('click',async()=>{
- if(busy)return;setBusy(true);
- try{
-  await call({action:'manage_action',token,choice:'modify_requested'});
-  const msg='Ciao VERTEX HAMMAMI, vorrei modificare il mio appuntamento '+(booking?.code||'')+' del '+dateText(booking?.starts_at)+'.';
-  location.href='https://wa.me/'+SHOP_PHONE+'?text='+encodeURIComponent(msg);
- }catch(e){$('feedback').textContent=e.message;setBusy(false)}
-});
-$('cancel').addEventListener('click',async()=>{
- if(busy||!confirm('Vuoi disdire questo appuntamento? L’orario verrà liberato.'))return;
- setBusy(true);
- try{await call({action:'manage_action',token,choice:'cancelled'});showOutcome('Appuntamento disdetto. L’orario è stato liberato.')}
- catch(e){$('feedback').textContent=e.message;setBusy(false)}
-});
+async function run(body,success,close=false,refresh=false){if(busy)return;setBusy(true);$('feedback').textContent='Salvataggio…';try{const result=await call({action:'manage_action',...body});if(refresh){booking.starts_at=result.starts_at;booking.ends_at=result.ends_at;render();$('feedback').textContent=success}else if(close){booking.status='cancelled';render()}else $('feedback').textContent=success}catch(e){$('feedback').textContent=e.message}finally{setBusy(false)}}
+async function load(){if(!/^[0-9a-f]{32}$/.test(token)){outcome('Link non valido o scaduto. Contatta il salone.');return}try{booking=await call({action:'manage_view'});render()}catch(e){outcome(e.message)}}
 void load();
-</script></body></html>
+</script></main></body></html>
